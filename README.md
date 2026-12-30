@@ -1,9 +1,22 @@
 # 算力冷线 · 每日 12:00 三条冷门新闻
 
+**线上地址（手机随时打开，电脑不用常开）：**
+👉 https://userstar123.github.io/coldline/
+
 关于信息产业、AI 生产链、芯片开发、AI+机器人、热管理与电力，外加一点硅谷八卦。
 每天中午 12:00 推送 3 条，并自动生成对应的 公众号 / 小红书 / 抖音 封面。
 
-## 快速开始
+## 线上部署（GitHub Pages）
+
+站点已部署在 GitHub Pages 上：
+- 仓库：https://github.com/userstar123/coldline
+- 每天 12:00（北京时间）由 GitHub Actions 自动重新构建部署
+- 电脑关机、换 WiFi 都不影响，手机随时打开
+
+**日常更新只需三步**：改 `data/news.js`（加当天 3 条）→ `git add -A && git commit -m "日期" && git push` → Pages 立刻更新。
+详细步骤见 [DEPLOY.md](DEPLOY.md)。
+
+## 快速开始（本地开发）
 
 ```bash
 # 1. 本地预览（电脑 + 手机都能开）
@@ -32,24 +45,21 @@ node scripts/check-qr.js        # 二维码矩阵校验
 
 ## 手机怎么打开
 
-### 方式一：任何网络都能开（公网地址，推荐）
+### ✅ 永久公网地址（推荐，电脑不用开）
 
-1. 电脑上运行预览服务：`node scripts/server.js 8125`（或双击 `start-server.bat`）
-2. 再开一个终端运行隧道：`node scripts/tunnel.js`（或双击 `start-tunnel.bat`）
-3. 终端会打印 **公网地址**，形如 `https://xxxxxx.serveousercontent.com/index.html`
-4. 把这个地址发到手机，**WiFi / 4G / 5G 都能打开**；也可以打开电脑上的 `phone.html` 扫二维码
+👉 **https://userstar123.github.io/coldline/**
 
-> 隧道由 serveo.net 提供，无需注册；**地址只在电脑开着服务和隧道时有效**，重启隧道会得到新地址（`node scripts/make-qr.js` 会重新生成对应二维码）。
-> 电脑休眠会断开，保持电脑开着即可。
+- 手机任何网络（WiFi / 4G / 5G）都能打开
+- 每天 12:00 由 GitHub Actions 自动更新
+- **电脑关机不影响**
+- 可以加书签，或浏览器菜单「添加到主屏幕」
 
-### 方式二：同一 WiFi（局域网，快但仅限同网）
+### 本地预览（开发用，改完先看效果）
 
-1. 手机和电脑连**同一个 WiFi**。
-2. `node scripts/server.js 8125`（或 `start-server.bat`），终端会打印局域网地址，如 `http://192.168.31.141:8125/index.html`。
-3. 手机浏览器打开这个地址。
-4. 打不开时：以管理员身份运行 `scripts/open-firewall.bat` 放行 8125 端口。
-
-> 如果希望**不依赖电脑常开**、微信里也能打开，把整个目录部署到 GitHub Pages / Cloudflare Pages 等静态托管即可得到永久公网地址，所有页面已经是纯静态的。
+- 电脑：`node scripts/server.js 8125` → http://127.0.0.1:8125/index.html
+- 手机同 WiFi：http://<电脑局域网IP>:8125/index.html（启动时会打印）
+- 临时公网：`node scripts/tunnel.js` → 打印 serveo 地址（电脑关掉就失效，仅临时演示用）
+- 打不开时：以管理员身份运行 `scripts/open-firewall.bat` 放行 8125 端口
 
 ## 页面
 

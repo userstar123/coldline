@@ -1,5 +1,19 @@
 # 部署到 GitHub Pages（手机随时打开，电脑不用常开）
 
+## ✅ 当前部署状态（已完成）
+
+- 站点地址：**https://userstar123.github.io/coldline/**
+- 仓库：https://github.com/userstar123/coldline
+- Pages 已开启（Source: GitHub Actions）✅
+- 首次部署成功，Actions 里 `Deploy to GitHub Pages` 已变绿 ✅
+- 每天 12:00（北京时间）自动重新构建部署
+
+**以后更新内容**：改 `data/news.js` → `git add -A && git commit -m "日期" && git push` → 等 2 分钟，Pages 自动更新。
+
+---
+
+以下是**首次搭建**的完整步骤（已完成，留作参考）。
+
 完成后你会得到一个永久公网地址，形如：
 
 ```
