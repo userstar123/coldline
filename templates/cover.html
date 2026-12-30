@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>封面</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    html,body{margin:0;padding:0;background:#000;overflow:hidden}
+    .stage{position:fixed;inset:0;overflow:hidden;font-family:var(--sans)}
+    .stage .left,.stage .top{position:relative;z-index:3}
+    /* ---------- 16:9 公众号 ---------- */
+    .stage.w16{width:100vw;height:100vh;display:grid;grid-template-columns:1.15fr .85fr}
+    .stage.left{padding:7vh 6vw;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
+    .stage .kicker{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:2.2vh;letter-spacing:.18em;text-transform:uppercase;opacity:.92}
+    .stage .kicker .sq{width:1.1vh;height:1.1vh;border-radius:3px;display:inline-block}
+    .stage .headline{margin:0;font-family:var(--serif);font-weight:800;letter-spacing:-.02em;line-height:1.22;color:#fff;text-wrap:balance;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+    .stage.w16 .headline{font-size:5.4vh}
+    .stage .headline .hl{color:var(--accent);white-space:nowrap}
+    .stage .kpi{display:flex;gap:2.4vw;align-items:flex-end}
+    .stage .kpi .num{font-family:var(--mono);font-weight:800;color:var(--accent);font-size:5.6vh;line-height:1;text-shadow:0 0 28px rgba(92,242,214,.35)}
+    .stage .kpi .cap{font-size:1.9vh;color:rgba(255,255,255,.72);margin-top:1vh;letter-spacing:.04em}
+    .stage .foot{display:flex;align-items:center;justify-content:space-between;gap:2vw;margin-top:5vh}
+    .stage .brand{display:flex;align-items:center;gap:1.2vh;font-weight:800;color:#fff;font-size:2.3vh;letter-spacing:.06em}
+    .stage .brand .mark{width:3.6vh;height:3.6vh;border-radius:1vh;display:grid;place-items:center;background:linear-gradient(140deg,var(--accent),#2bb7a0 55%,var(--violet));color:#04231E;font-family:var(--mono);font-weight:800;font-size:1.9vh}
+    .stage .date{font-family:var(--mono);font-size:1.8vh;color:rgba(255,255,255,.55);letter-spacing:.12em}
+    .stage .art{position:relative;overflow:hidden}
+    .stage .art svg{position:absolute;inset:0;width:100%;height:100%}
+    /* ---------- 通用背景装饰 ---------- */
+    .glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;opacity:.85;z-index:1}
+    .grid-lines{position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:1;
+      background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+      background-size:6vh 6vh;mask-image:radial-gradient(120% 100% at 70% 30%,#000 30%,transparent 85%)}
+    /* ---------- 3:4 小红书 ---------- */
+    .stage.w34{width:100vw;height:100vh;display:flex;flex-direction:column;padding:8vh 8vw 7vh}
+    .stage.w34 .top{display:flex;justify-content:space-between;align-items:center}
+    .stage.w34 .headline{font-size:6.4vh;margin-top:6vh}
+    .stage.w34 .kpi{position:absolute;right:8vw;bottom:16vh;flex-direction:column;align-items:flex-end;gap:2vh;z-index:3}
+    .stage.w34 .kpi .num{font-size:9vh}
+    .stage.w34 .foot{margin-top:auto}
+    /* ---------- 9:16 抖音 ---------- */
+    .stage.w916{width:100vw;height:100vh;display:flex;flex-direction:column;padding:14vh 8vw 8vh}
+    .stage.w916 .top{display:flex;justify-content:space-between;align-items:center}
+    .stage.w916 .headline{font-size:6.2vh;margin:9vh 0 0;padding-right:4vw}
+    .stage.w916 .kpi{margin-top:6vh}
+    .stage.w916 .kpi .num{font-size:10vh}
+    .stage.w916 .foot{margin-top:auto;margin-bottom:0}
+    .stage.w916 .safe{position:absolute;left:0;right:0;top:0;height:10vh;background:linear-gradient(#00000088,transparent);pointer-events:none;z-index:1}
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage"></div>
+  <script src="../data/news.js"></script>
+  <script>
+    (function(){
+      const q = new URLSearchParams(location.search);
+      const D = window.NEWS_DATA;
+      const date = q.get("date"), slot = Number(q.get("slot"));
+      const ratio = q.get("ratio") || "16:9";
+      let it = null, issue = null;
+      for (const [d, iss] of Object.entries(D.issues)) {
+        if (d === date) { issue = iss; it = iss.items.find(x => x.slot === slot); }
+      }
+      if (!it) { document.body.innerHTML = "<h1 style='color:#fff;padding:40px'>未找到条目</h1>"; return; }
+      const [bg, accent] = it.cover || ["#0B1D26", "#5CF2D6"];
+      const stage = document.getElementById("stage");
+      stage.style.background = `radial-gradient(120% 90% at 85% 15%, ${accent}33, transparent 60%), linear-gradient(150deg, ${bg} 0%, #05090d 100%)`;
+      const cls = ratio === "3:4" ? "w34" : ratio === "9:16" ? "w916" : "w16";
+      stage.className = "stage " + cls;
+
+      // 标题高亮：优先「」内的词，否则第一个“数字+单位”
+      let title = it.title;
+      let hlMatch = title.match(/「([^」]+)」/);
+      let hl = "";
+      if (hlMatch) { hl = hlMatch[1]; }
+      else {
+        const m = title.match(/(?:约\s*)?\d+[^\s，。]{0,6}(?:%|℃|P|倍|卡|纳米|nm|W\/mK)?/);
+        if (m) hl = m[0];
+      }
+      let html = title.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+      if (hl) html = html.replace(hl, `<span class="hl">${hl}</span>`);
+
+      const fact = (it.facts && it.facts[0]) || {k: "", v: ""};
+      const fact2 = (it.facts && it.facts[1]) || null;
+      const brand = `<div class="brand"><span class="mark">冷</span><span>${D.site.name}</span></div>`;
+      const dateTxt = `${date} · 第 ${String(it.slot)}/3 条`;
+
+      const decor = `
+        <div class="glow" style="width:60vw;height:60vw;right:-18vw;top:-22vw;background:${accent}33"></div>
+        <div class="glow" style="width:40vw;height:40vw;left:-14vw;bottom:-16vw;background:${accent}1f"></div>
+        <div class="grid-lines"></div>`;
+
+      if (cls === "w16") {
+        /* 16:9 用绝对定位，保证左栏不溢出、不看错栅格 */
+        stage.innerHTML = `${decor}
+          <div class="kicker" style="position:absolute;left:6vw;top:7vh;z-index:3"><span class="sq" style="background:${accent}"></span>${it.tag} · ${it.kicker || ""}</div>
+          <h1 class="headline" style="position:absolute;left:6vw;top:15.5vh;width:52vw;z-index:3">${html}</h1>
+          <div class="kpi" style="position:absolute;left:6vw;bottom:17vh;z-index:3">
+            <div><div class="num">${fact.k}</div><div class="cap">${fact.v}</div></div>
+            ${fact2 ? `<div style="margin-left:2.6vw"><div class="num" style="color:#fff;opacity:.9">${fact2.k}</div><div class="cap">${fact2.v}</div></div>` : ""}
+          </div>
+          <div class="foot" style="position:absolute;left:6vw;right:6vw;bottom:7vh;margin-top:0;z-index:3">${brand}<div class="date">${dateTxt}</div></div>
+          <div class="art" style="position:absolute;inset:0 0 0 56%;overflow:hidden">
+            <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${accent}" stop-opacity=".9"/><stop offset="1" stop-color="${accent}" stop-opacity=".05"/></linearGradient>
+              </defs>
+              <circle cx="200" cy="200" r="150" fill="none" stroke="${accent}" stroke-opacity=".18" stroke-width="1"/>
+              <circle cx="200" cy="200" r="110" fill="none" stroke="${accent}" stroke-opacity=".3" stroke-width="1"/>
+              <circle cx="200" cy="200" r="70" fill="none" stroke="${accent}" stroke-opacity=".5" stroke-width="1.4"/>
+              <circle cx="200" cy="200" r="30" fill="url(#g1)"/>
+              <g stroke="${accent}" stroke-opacity=".35"><line x1="200" y1="20" x2="200" y2="380"/><line x1="20" y1="200" x2="380" y2="200"/><line x1="73" y1="73" x2="327" y2="327"/><line x1="327" y1="73" x2="73" y2="327"/></g>
+              <text x="200" y="206" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-size="18" font-weight="700" fill="#04231E">${fact.k}</text>
+            </svg>
+          </div>`;
+      } else if (cls === "w34") {
+        stage.innerHTML = `${decor}
+          <div class="top"><div class="kicker"><span class="sq" style="background:${accent}"></span>${it.tag}</div><div class="date">${date}</div></div>
+          <h1 class="headline">${html}</h1>
+          <div class="kpi"><div><div class="num">${fact.k}</div><div class="cap">${fact.v}</div></div></div>
+          <div class="foot">${brand}<div class="date" style="margin-top:1.4vh">${dateTxt}</div></div>`;
+      } else {
+        stage.innerHTML = `${decor}<div class="safe"></div>
+          <div class="top"><div class="kicker"><span class="sq" style="background:${accent}"></span>${it.tag}</div><div class="date">${date}</div></div>
+          <h1 class="headline">${html}</h1>
+          <div class="kpi"><div><div class="num">${fact.k}</div><div class="cap">${fact.v}</div></div></div>
+          <div class="foot">${brand}<div class="date" style="margin-top:1.4vh">${dateTxt}</div></div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

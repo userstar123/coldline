@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070B10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>封面库 · 算力冷线</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <style>
+    .cover-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .cover-item{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+    .cover-item .shot{aspect-ratio:16/9;background:var(--panel-2)}
+    .cover-item .shot img{width:100%;height:100%;object-fit:cover}
+    .cover-item .cap{padding:12px 14px}
+    .cover-item .cap b{display:block;font-size:13px;margin-bottom:4px;line-height:1.5}
+    .cover-item .cap span{font-size:11.5px;font-family:var(--mono);color:var(--ink-3)}
+    .cover-item .dl{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
+    .cover-item .dl a{font-size:11.5px;color:var(--accent);border:1px solid var(--line-strong);border-radius:99px;padding:4px 10px}
+    .cover-item .dl a:hover{border-color:var(--accent)}
+    @media(max-width:980px){.cover-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.cover-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body data-page="covers">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">冷</span><span>算力冷线<small>COOL LINE</small></span></a>
+      <nav class="nav">
+        <a href="index.html">今日头条</a>
+        <a href="issue.html">往期</a>
+        <a href="covers.html" aria-current="page">封面库</a>
+        <a href="publish.html">发布中心</a>
+        <a href="about.html">关于</a>
+      </nav>
+      <div class="top-right">
+        <div class="clock"><span class="dot"></span><span id="clockText">--:--:--</span></div>
+        <button class="icon-btn" id="themeBtn" aria-label="切换主题"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" style="padding-top:36px">
+      <div class="section-head">
+        <div>
+          <div class="kicker">COVER LIBRARY</div>
+          <h2>封面库</h2>
+        </div>
+        <div class="hint">每期 3 张 · 公众号 16:9 / 小红书 3:4 / 抖音 9:16</div>
+      </div>
+      <div class="cover-grid" id="coverGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner"><span>© 2026 算力冷线</span><span><a href="index.html">回到今日头条</a></span></div>
+  </footer>
+  <nav class="mobile-nav" aria-label="底部导航">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6M7 17h4"/></svg><span>今日</span>
+    </a>
+    <a href="issue.html">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/><path d="M4 8h16"/></svg><span>往期</span>
+    </a>
+    <a href="covers.html" aria-current="page">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/></svg><span>封面</span>
+    </a>
+    <a href="publish.html">
+      <svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>发布</span>
+    </a>
+    <a href="about.html">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span>关于</span>
+    </a>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <script src="data/news.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    (function(){
+      const D = window.NEWS_DATA;
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const all = [];
+      Object.entries(D.issues).forEach(([d, iss]) => (iss.items || []).forEach(it => all.push({...it, date: d})));
+      const g = document.getElementById("coverGrid");
+      g.innerHTML = all.sort((a,b)=> b.date.localeCompare(a.date) || a.slot-b.slot).map(it => `
+        <div class="cover-item">
+          <div class="shot"><img src="assets/covers/wechat/${it.date}-${it.slot}-${it.slug || "item"}.png" alt="${esc(it.title)} 公众号封面" loading="lazy"></div>
+          <div class="cap"><b>${esc(it.title)}</b><span>${esc(it.date)} · 第 ${it.slot}/3 条 · ${esc(it.tag)}</span></div>
+          <div class="dl">
+            <a href="assets/covers/wechat/${it.date}-${it.slot}-${it.slug || "item"}.png" target="_blank" rel="noopener">公众号 16:9</a>
+            <a href="assets/covers/red/${it.date}-${it.slot}-${it.slug || "item"}.png" target="_blank" rel="noopener">小红书 3:4</a>
+            <a href="assets/covers/douyin/${it.date}-${it.slot}-${it.slug || "item"}.png" target="_blank" rel="noopener">抖音 9:16</a>
+          </div>
+        </div>`).join("");
+    })();
+  </script>
+</body>
+</html>

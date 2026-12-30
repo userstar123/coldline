@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 每天 12:00 北京时间 = 04:00 UTC（GitHub cron 用 UTC）
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        # 仓库里是 pnpm-lock.yaml（非 npm lock），用 npm install 兜底
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium (cover rendering)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium || sudo apt-get install -y google-chrome-stable
+
+      - name: Find chromium binary
+        id: chrome
+        run: |
+          for p in /usr/bin/chromium-browser /usr/bin/chromium /usr/bin/google-chrome /usr/bin/google-chrome-stable; do
+            if [ -x "$p" ]; then echo "CHROME_PATH=$p" >> $GITHUB_ENV; echo "using $p"; break; fi
+          done
+
+      - name: Render covers
+        run: node scripts/make-covers.js
+
+      - name: Build static site for Pages
+        run: node scripts/build-pages.js "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
